@@ -383,7 +383,18 @@ async function addSpot(p) {
     const s = await api('/api/spots', { method: 'POST', body: p });
     await loadSpots(); await renderSpotSheet(); renderHeader();
     $('#spotErr').textContent = `「${s.name}」を追加しました`;
-  } catch (e) { $('#spotErr').textContent = e.message; }
+    showToast(`「${s.name}」を登録しました`);
+    // 登録した地点のカードを一瞬光らせる
+    const card = $('#spotList').querySelector(`[data-show="${CSS.escape(s.id)}"]`)?.closest('.sp');
+    if (card) { card.classList.add('justadded'); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => card.classList.remove('justadded'), 2500); }
+    return s;
+  } catch (e) { $('#spotErr').textContent = e.message; return null; }
+}
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('#toast'); $('#toastMsg').textContent = msg;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
 }
 
 // ================= フォーム =================
@@ -501,7 +512,11 @@ $('#btnMap').addEventListener('click', async () => {
 $('#btnPickAdd').addEventListener('click', async () => {
   if (pick.lat == null) return;
   const name = $('#pickName').value.trim() || `釣り場（${pick.lat}, ${pick.lon}）`;
-  await addSpot({ name, region: '', lat: pick.lat, lon: pick.lon });
+  const btn = $('#btnPickAdd');
+  const s = await addSpot({ name, region: '', lat: pick.lat, lon: pick.lon });
+  if (!s) return;
+  btn.textContent = '✓ 登録しました'; btn.classList.add('done');
+  setTimeout(() => { btn.textContent = 'この場所を追加'; btn.classList.remove('done'); }, 2000);
   $('#pickName').value = ''; $('#coordIn').value = ''; pick.lat = pick.lon = null; $('#btnPickAdd').disabled = true; $('#pickInfo').textContent = '場所が未選択です';
   if (pick.marker) { pick.marker.remove(); pick.marker = null; }
 });

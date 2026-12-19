@@ -190,3 +190,11 @@ textarea{min-height:80px;resize:vertical}
 #pickMap{height:300px;border-radius:10px;border:1px solid var(--line)}
 .lbl2{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
 .primary:disabled{opacity:.45;cursor:not-allowed}
+
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;gap:8px;background:#15803d;color:#fff;font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .25s,transform .25s;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .tick{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#15803d;font-size:15px;flex:none}
+#btnPickAdd.done{background:#15803d;border-color:#15803d;color:#fff}
+.sp.justadded{animation:justadded 2.5s ease-out}
+@keyframes justadded{0%,40%{border-color:#15803d;box-shadow:0 0 0 3px rgba(21,128,61,.35)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
+#btnPickAdd.done:disabled{opacity:1;cursor:default}

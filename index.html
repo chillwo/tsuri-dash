@@ -205,6 +205,14 @@ textarea{min-height:80px;resize:vertical}
 .lbl2{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
 .primary:disabled{opacity:.45;cursor:not-allowed}
 
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;gap:8px;background:#15803d;color:#fff;font-weight:700;font-size:15px;padding:12px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .25s,transform .25s;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .tick{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#15803d;font-size:15px;flex:none}
+#btnPickAdd.done{background:#15803d;border-color:#15803d;color:#fff}
+.sp.justadded{animation:justadded 2.5s ease-out}
+@keyframes justadded{0%,40%{border-color:#15803d;box-shadow:0 0 0 3px rgba(21,128,61,.35)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
+#btnPickAdd.done:disabled{opacity:1;cursor:default}
+
 :root{--ld0:#eef3f2;--ld1:#ffffff;--ld2:#0f2a31;--ld3:#53707a;--ld4:#d8e3e3;--ld5:rgba(29,154,168,.30);--ld6:#fff3d6;--ld7:var(--sea);--ld8:rgba(13,42,60,.08);--ld9:#f5f8f8;--ld10:#fff;--ld11:var(--sea)}
 @media(prefers-color-scheme:dark){:root{--ld0:#0a171b;--ld1:#12252b;--ld2:#e4eef0;--ld3:#93abb2;--ld4:#22383f;--ld5:rgba(29,154,168,.32);--ld6:#3a3216;--ld7:#7fd3dc;--ld8:rgba(0,0,0,.26);--ld9:#0f1f24;--ld10:#0c1c21;--ld11:var(--teal)}}
 .filebtn{display:inline-flex;align-items:center;cursor:pointer}
@@ -1151,7 +1159,18 @@ async function addSpot(p) {
     const s = await api('/api/spots', { method: 'POST', body: p });
     await loadSpots(); await renderSpotSheet(); renderHeader();
     $('#spotErr').textContent = `「${s.name}」を追加しました`;
-  } catch (e) { $('#spotErr').textContent = e.message; }
+    showToast(`「${s.name}」を登録しました`);
+    // 登録した地点のカードを一瞬光らせる
+    const card = $('#spotList').querySelector(`[data-show="${CSS.escape(s.id)}"]`)?.closest('.sp');
+    if (card) { card.classList.add('justadded'); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => card.classList.remove('justadded'), 2500); }
+    return s;
+  } catch (e) { $('#spotErr').textContent = e.message; return null; }
+}
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('#toast'); $('#toastMsg').textContent = msg;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
 }
 
 // ================= フォーム =================
@@ -1269,7 +1288,11 @@ $('#btnMap').addEventListener('click', async () => {
 $('#btnPickAdd').addEventListener('click', async () => {
   if (pick.lat == null) return;
   const name = $('#pickName').value.trim() || `釣り場（${pick.lat}, ${pick.lon}）`;
-  await addSpot({ name, region: '', lat: pick.lat, lon: pick.lon });
+  const btn = $('#btnPickAdd');
+  const s = await addSpot({ name, region: '', lat: pick.lat, lon: pick.lon });
+  if (!s) return;
+  btn.textContent = '✓ 登録しました'; btn.classList.add('done');
+  setTimeout(() => { btn.textContent = 'この場所を追加'; btn.classList.remove('done'); }, 2000);
   $('#pickName').value = ''; $('#coordIn').value = ''; pick.lat = pick.lon = null; $('#btnPickAdd').disabled = true; $('#pickInfo').textContent = '場所が未選択です';
   if (pick.marker) { pick.marker.remove(); pick.marker = null; }
 });
@@ -1323,5 +1346,6 @@ setInterval(() => { if (state.data && document.visibilityState === 'visible') { 
 })();
 }
 </script>
+<div id="toast" class="toast" role="status" aria-live="polite"><span class="tick">✓</span><span id="toastMsg"></span></div>
 </body>
 </html>
