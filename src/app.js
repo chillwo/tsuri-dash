@@ -42,13 +42,12 @@ function moonSvg(phase) { // phase 0=新月 0.5=満月
 // ================= 状態 =================
 const state = { spots: [], spotId: null, data: null, expanded: new Set(), showPast: false, loadedAt: 0 };
 const spot = () => state.spots.find(s => s.id === state.spotId);
-const PRESETS = [ // 概略座標
-  { name: '高松', region: '香川県高松市', lat: 34.3428, lon: 134.0466 },
-  { name: '丸亀', region: '香川県丸亀市', lat: 34.2897, lon: 133.7975 },
-  { name: '宇野', region: '岡山県玉野市', lat: 34.4919, lon: 133.9500 },
-  { name: '松山', region: '愛媛県松山市', lat: 33.8392, lon: 132.7656 },
-  { name: '多度津', region: '香川県多度津町', lat: 34.2725, lon: 133.7528 },
-  { name: '小豆島（土庄）', region: '香川県土庄町', lat: 34.4867, lon: 134.1856 },
+const PRESETS = [ // 全国の有名な釣り場（概略座標）
+  { name: '小樽港', region: '北海道小樽市', lat: 43.198, lon: 141.005 },
+  { name: '若洲海浜公園', region: '東京都江東区', lat: 35.619, lon: 139.836 },
+  { name: '大阪南港', region: '大阪府大阪市', lat: 34.630, lon: 135.410 },
+  { name: '呼子', region: '佐賀県唐津市', lat: 33.545, lon: 129.895 },
+  { name: '那覇港', region: '沖縄県那覇市', lat: 26.220, lon: 127.670 },
 ];
 
 // ================= チャート =================
