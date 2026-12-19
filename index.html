@@ -205,6 +205,10 @@ textarea{min-height:80px;resize:vertical}
 .lbl2{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
 .primary:disabled{opacity:.45;cursor:not-allowed}
 
+details.more{margin-top:10px}
+details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--teal);font-weight:700;font-size:14px}
+.attr{font-size:11px;text-align:right;margin-top:4px}
+
 :root{--ld0:#eef3f2;--ld1:#ffffff;--ld2:#0f2a31;--ld3:#53707a;--ld4:#d8e3e3;--ld5:rgba(29,154,168,.30);--ld6:#fff3d6;--ld7:var(--sea);--ld8:rgba(13,42,60,.08);--ld9:#f5f8f8;--ld10:#fff;--ld11:var(--sea)}
 @media(prefers-color-scheme:dark){:root{--ld0:#0a171b;--ld1:#12252b;--ld2:#e4eef0;--ld3:#93abb2;--ld4:#22383f;--ld5:rgba(29,154,168,.32);--ld6:#3a3216;--ld7:#7fd3dc;--ld8:rgba(0,0,0,.26);--ld9:#0f1f24;--ld10:#0c1c21;--ld11:var(--teal)}}
 .filebtn{display:inline-flex;align-items:center;cursor:pointer}
@@ -323,10 +327,10 @@ textarea{min-height:80px;resize:vertical}
     <h3>登録済みの地点</h3>
     <div id="spotList"></div>
     <h3>地名で検索して追加</h3>
-    <form id="geoForm" class="row"><input id="geoQ" placeholder="例：詫間、引田、牛窓" aria-label="地名"><button class="primary" type="submit">検索</button></form>
+    <form id="geoForm" class="row"><input id="geoQ" placeholder="例：林田漁港、詫間、牛窓" aria-label="地名"><button class="primary" type="submit">検索</button></form>
     <div id="geoResults"></div>
-    <p class="hint">漁港や小さな地名は検索に出ないことがあります。その場合は下の方法で追加してください。</p>
-    <h3>地図・現在地・座標で追加</h3>
+    <details class="more">
+      <summary>見つからない場合（地図・現在地・座標で追加）</summary>
     <div class="pickbox">
       <div class="row">
         <button class="ghost2" type="button" id="btnHere">現在地を使う</button>
@@ -345,6 +349,7 @@ textarea{min-height:80px;resize:vertical}
       </label>
       <button class="primary" type="button" id="btnPickAdd" disabled>この場所を追加</button>
     </div>
+    </details>
     <h3>プリセットから追加</h3>
     <div id="presets" class="chips"></div>
     <h3>バックアップ</h3>
@@ -721,7 +726,7 @@ async function api(path, opts = {}) {
     if (m === 'GET') return DB.spots;
     if (m === 'POST') {
       if (!clip(b.name, 60) || !isFinite(+b.lat) || !isFinite(+b.lon)) fail('地点名と緯度経度が必要です');
-      const s = { id: uid(), name: clip(b.name, 60), region: clip(b.region, 100), lat: +b.lat, lon: +b.lon, isDefault: false };
+      const s = { id: uid(), name: clip(b.name, 60), region: clip(b.region, 100), lat: +b.lat, lon: +b.lon, isDefault: false, src: clip(b.src, 10) };
       DB.spots.push(s); saveDb(); return s;
     }
     const s = DB.spots.find(x => x.id === seg[2]) || fail('地点が見つかりません');
@@ -810,6 +815,10 @@ function moonSvg(phase) { // phase 0=新月 0.5=満月
 // ================= 状態 =================
 const state = { spots: [], spotId: null, data: null, expanded: new Set(), showPast: false, loadedAt: 0 };
 const spot = () => state.spots.find(s => s.id === state.spotId);
+// Googleマップの地名検索（Geocoding）用のAPIキー。空なら Open-Meteo の地名検索を使う。
+// キーは公開されるため、Google Cloud で「ウェブサイト制限（https://chillwo.github.io/*）」と
+// 「API制限（Maps JavaScript API・Geocoding API）」、1日の上限回数を必ず設定すること。
+const GMAPS_KEY = '';
 const PRESETS = [ // 概略座標
   { name: '高松', region: '香川県高松市', lat: 34.3428, lon: 134.0466 },
   { name: '丸亀', region: '香川県丸亀市', lat: 34.2897, lon: 133.7975 },
@@ -1258,7 +1267,8 @@ $('#btnMap').addEventListener('click', async () => {
     await loadLeaflet();
     if (!pick.map) {
       const s = spot();
-      pick.map = window.L.map('pickMap').setView(s ? [s.lat, s.lon] : [36.2, 138.2], s ? 11 : 5);
+      const own = s && s.src !== 'google'; // Googleの検索結果はGoogle以外の地図に表示しない（規約）
+      pick.map = window.L.map('pickMap').setView(own ? [s.lat, s.lon] : [36.2, 138.2], own ? 11 : 5);
       // 地理院タイル（国土地理院）。出典表示が必要
       window.L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>' }).addTo(pick.map);
       pick.map.on('click', e => setPick(e.latlng.lat, e.latlng.lng, '地図'));
@@ -1273,15 +1283,47 @@ $('#btnPickAdd').addEventListener('click', async () => {
   $('#pickName').value = ''; $('#coordIn').value = ''; pick.lat = pick.lon = null; $('#btnPickAdd').disabled = true; $('#pickInfo').textContent = '場所が未選択です';
   if (pick.marker) { pick.marker.remove(); pick.marker = null; }
 });
+let gmLoading = null;
+function loadGoogle() {
+  if (window.google && window.google.maps && window.google.maps.importLibrary) return Promise.resolve();
+  if (gmLoading) return gmLoading;
+  gmLoading = new Promise((resolve, reject) => {
+    window.__gmReady = () => resolve();
+    const s = document.createElement('script');
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GMAPS_KEY)}&language=ja&region=JP&loading=async&callback=__gmReady`;
+    s.async = true; s.onerror = () => { gmLoading = null; reject(new Error('Googleの検索を読み込めませんでした')); };
+    document.head.appendChild(s);
+  });
+  return gmLoading;
+}
+// Googleマップ（Geocoding）で地名・住所から座標を得る。結果は利用者の端末にだけ保存する
+async function googleGeocode(q) {
+  await loadGoogle();
+  const { Geocoder } = await window.google.maps.importLibrary('geocoding');
+  const { results } = await new Geocoder().geocode({ address: q, region: 'jp', language: 'ja' });
+  return (results || []).slice(0, 8).map(r => {
+    const comp = r.address_components || [];
+    const poi = (r.types || []).some(t => ['establishment', 'point_of_interest', 'natural_feature', 'park'].includes(t));
+    const name = poi && comp[0] ? comp[0].long_name : (comp[0] ? comp[0].long_name : q);
+    return { name, region: (r.formatted_address || '').replace(/^日本、?\s*/, '').replace(/〒\d{3}-\d{4}\s*/, ''), lat: r.geometry.location.lat(), lon: r.geometry.location.lng(), src: 'google' };
+  });
+}
 $('#geoForm').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('#geoQ').value.trim(); if (!q) return;
   $('#geoResults').textContent = '検索中…';
-  try {
-    const rs = await api(`/api/geocode?q=${encodeURIComponent(q)}`);
-    $('#geoResults').innerHTML = rs.length ? rs.map(r => `<div class="geo"><span>${esc(r.name)} <small>${esc(r.region)} ${esc(r.country || '')}</small></span><button class="mini" type="button" data-geo="${esc(JSON.stringify({ name: r.name, region: r.region, lat: r.lat, lon: r.lon }))}">追加</button></div>`).join('') : '<p class="hint">見つかりませんでした</p>';
-  } catch (er) { $('#geoResults').textContent = er.message; }
+  let rs = [], viaGoogle = false, note = '';
+  if (GMAPS_KEY) {
+    try { rs = await googleGeocode(q); viaGoogle = rs.length > 0; } catch (er) { note = er.message || 'Googleの検索に失敗しました'; }
+  }
+  if (!rs.length) {
+    try { rs = await api(`/api/geocode?q=${encodeURIComponent(q)}`); } catch (er) { $('#geoResults').textContent = er.message; return; }
+  }
+  const row = r => `<div class="geo"><span>${esc(r.name)} <small>${esc(r.region)} ${esc(r.src === 'google' ? '' : (r.country || ''))}</small></span><button class="mini" type="button" data-geo="${esc(JSON.stringify({ name: r.name, region: r.region, lat: r.lat, lon: r.lon, src: r.src || '' }))}">追加</button></div>`;
+  $('#geoResults').innerHTML = (rs.length ? rs.map(row).join('') : '<p class="hint">見つかりませんでした。下の「見つからない場合」から地図や現在地で追加できます</p>')
+    + (viaGoogle ? '<p class="hint attr">検索：Google Maps</p>' : '') + (note ? `<p class="hint">${esc(note)}</p>` : '');
 });
+
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;

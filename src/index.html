@@ -129,10 +129,10 @@
     <h3>登録済みの地点</h3>
     <div id="spotList"></div>
     <h3>地名で検索して追加</h3>
-    <form id="geoForm" class="row"><input id="geoQ" placeholder="例：詫間、引田、牛窓" aria-label="地名"><button class="primary" type="submit">検索</button></form>
+    <form id="geoForm" class="row"><input id="geoQ" placeholder="例：林田漁港、詫間、牛窓" aria-label="地名"><button class="primary" type="submit">検索</button></form>
     <div id="geoResults"></div>
-    <p class="hint">漁港や小さな地名は検索に出ないことがあります。その場合は下の方法で追加してください。</p>
-    <h3>地図・現在地・座標で追加</h3>
+    <details class="more">
+      <summary>見つからない場合（地図・現在地・座標で追加）</summary>
     <div class="pickbox">
       <div class="row">
         <button class="ghost2" type="button" id="btnHere">現在地を使う</button>
@@ -151,6 +151,7 @@
       </label>
       <button class="primary" type="button" id="btnPickAdd" disabled>この場所を追加</button>
     </div>
+    </details>
     <h3>プリセットから追加</h3>
     <div id="presets" class="chips"></div>
     <h3>バックアップ</h3>
