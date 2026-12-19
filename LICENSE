@@ -1,0 +1,25 @@
+Copyright (c) 2026 Chillout Fishing (chillwo). All rights reserved.
+
+本リポジトリのソースコード・画面デザイン・アイコン等（以下「本ソフトウェア」）の著作権は
+Chillout Fishing に帰属します。
+
+1. 公開URL（https://chillwo.github.io/tsuri-dash/）から本アプリを個人で利用することは自由です。
+2. 本ソフトウェアの全部または一部を、改変すること、複製して再配布・再公開すること、
+   販売・有償提供すること、他のアプリやサービスに組み込むことを、書面による許可なく禁止します。
+3. GitHub の利用規約により、GitHub 上で閲覧・フォーク（複製）できる場合がありますが、
+   それは上記 2 の許可を意味しません。
+4. 本アプリが表示するデータ（Open-Meteo、MET Norway、地理院タイル等）の権利は各提供元に帰属し、
+   それぞれの利用条件に従います。
+5. 本ソフトウェアは現状のまま提供され、表示内容の正確性や利用によって生じた損害について
+   一切の保証・責任を負いません。航海には使用しないでください。
+
+----
+
+Copyright (c) 2026 Chillout Fishing (chillwo). All rights reserved.
+
+You may use the app at https://chillwo.github.io/tsuri-dash/ for personal purposes.
+No permission is granted to modify, copy, redistribute, republish, sell, or incorporate
+this software, in whole or in part, without prior written permission.
+The ability to view or fork this repository on GitHub does not grant any such permission.
+Data shown by the app belongs to its respective providers and is subject to their terms.
+The software is provided "as is", without warranty of any kind.
