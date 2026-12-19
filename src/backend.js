@@ -221,7 +221,7 @@ async function api(path, opts = {}) {
     if (m === 'GET') return DB.spots;
     if (m === 'POST') {
       if (!clip(b.name, 60) || !isFinite(+b.lat) || !isFinite(+b.lon)) fail('地点名と緯度経度が必要です');
-      const s = { id: uid(), name: clip(b.name, 60), region: clip(b.region, 100), lat: +b.lat, lon: +b.lon, isDefault: false, src: clip(b.src, 10) };
+      const s = { id: uid(), name: clip(b.name, 60), region: clip(b.region, 100), lat: +b.lat, lon: +b.lon, isDefault: false };
       DB.spots.push(s); saveDb(); return s;
     }
     const s = DB.spots.find(x => x.id === seg[2]) || fail('地点が見つかりません');

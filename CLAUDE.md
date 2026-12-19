@@ -24,7 +24,7 @@ icon-*.png       アイコン
 
 ## 守ること
 - 利用者のデータ（localStorage のキー `fd.v1`、`fd.cond.<地点ID>`）の形式を変えるときは、古い形式を読めるようにする（友人の端末に既存データがある）。
-- 外部から読み込めるのは Open-Meteo・MET Norway・Google Fonts・Leaflet（unpkg、地図で地点を選ぶ時だけ）・地理院タイル（出典表示必須）のみの想定。国土地理院の地名検索APIは外部利用が想定されていないため使わない。APIキーが必要なサービスは原則使わない。例外は Google Maps Platform の地名検索（Maps JavaScript API の Geocoder、`src/app.js` の `GMAPS_KEY`）で、キーは Google Cloud でウェブサイト制限（https://chillwo.github.io/*）・API制限・1日の上限回数を設定して使う。Geocoding の結果は利用者の端末にだけ保存し、Google 以外の地図（地理院タイル）と一緒に表示しない（spot.src === 'google'）。Places API は緯度経度の保存が30日までなので使わない。
+- 外部から読み込めるのは Open-Meteo・MET Norway・Google Fonts・Leaflet（unpkg、地図で地点を選ぶ時だけ）・地理院タイル（出典表示必須）のみの想定。国土地理院の地名検索APIは外部利用が想定されていないため使わない。APIキーが必要なサービスは使わない（公開ページにキーが露出するため）。
 - 個人情報（名前・連絡先・自宅位置など）をコードに入れない。リポジトリは公開。
 - 単位：風速 m/s、潮位 cm（平均海面基準）、風向は16方位＋矢印。
 - Open-Meteo の無料版は非商用利用が前提。
