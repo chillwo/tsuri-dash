@@ -33,10 +33,10 @@ button{cursor:pointer}
 /* header */
 .top{background:var(--sea);color:#fff;padding:12px max(4vw,14px) 16px}
 .top-in{max-width:1100px;margin:0 auto}
-.spotline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.spotline select{flex:1 1 180px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 10px}
+.spotline{display:flex;gap:8px;flex-wrap:nowrap;align-items:center}
+.spotline select{flex:1 1 120px;min-width:0;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 10px}
 .spotline select option{color:#000}
-.ghost{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff}
+.ghost{min-height:44px;padding:0 12px;white-space:nowrap;flex:none;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff}
 .top h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:12px 0 4px;font-weight:700}
 .meta{margin:2px 0;font-size:14px;opacity:.9}
 .meta.src{font-size:13px;opacity:.8}

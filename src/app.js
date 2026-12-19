@@ -429,10 +429,12 @@ $('#btnRefresh').addEventListener('click', async () => { await loadConditions(tr
 $('#btnExport').addEventListener('click', () => { try { exportBackup(); } catch (e) { $('#spotErr').textContent = e.message; } });
 $('#fileImport').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
+  if (!confirm('今この端末にある地点・釣果の記録は、バックアップの内容に置き換わります。読み込みますか？')) { e.target.value = ''; return; }
   try { await importBackup(f); await loadSpots(); await renderSpotSheet(); await selectSpot((state.spots.find(s => s.isDefault) || state.spots[0]).id); $('#spotErr').textContent = 'バックアップを読み込みました'; }
   catch (er) { $('#spotErr').textContent = '読み込めませんでした：' + er.message; }
   e.target.value = '';
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#spotSheet').hidden) $('#spotSheet').hidden = true; });
 $('#btnSpots').addEventListener('click', async () => { $('#spotSheet').hidden = false; await renderSpotSheet(); });
 $('#spotSheet').addEventListener('click', async e => {
   const b = e.target.closest('button'); const sheet = $('#spotSheet');

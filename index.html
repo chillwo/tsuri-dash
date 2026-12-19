@@ -47,10 +47,10 @@ button{cursor:pointer}
 /* header */
 .top{background:var(--sea);color:#fff;padding:12px max(4vw,14px) 16px}
 .top-in{max-width:1100px;margin:0 auto}
-.spotline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.spotline select{flex:1 1 180px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 10px}
+.spotline{display:flex;gap:8px;flex-wrap:nowrap;align-items:center}
+.spotline select{flex:1 1 120px;min-width:0;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 10px}
 .spotline select option{color:#000}
-.ghost{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff}
+.ghost{min-height:44px;padding:0 12px;white-space:nowrap;flex:none;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff}
 .top h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:12px 0 4px;font-weight:700}
 .meta{margin:2px 0;font-size:14px;opacity:.9}
 .meta.src{font-size:13px;opacity:.8}
@@ -771,7 +771,14 @@ function exportBackup() {
 async function importBackup(file) {
   const j = JSON.parse(await file.text());
   if (!j || !Array.isArray(j.spots) || !j.spots.length) throw new Error('バックアップファイルの形式が違います');
-  DB = { spots: j.spots, catchReports: j.catchReports || [], catchLogs: j.catchLogs || [] };
+  // 壊れた項目は読み飛ばす（緯度経度が数値でない地点など）
+  const okNum = (v, lo, hi) => Number.isFinite(+v) && +v >= lo && +v <= hi;
+  const spots = j.spots.filter(s => s && typeof s === 'object' && okNum(s.lat, -90, 90) && okNum(s.lon, -180, 180))
+    .map(s => ({ ...s, id: clip(s.id, 40) || uid(), name: clip(s.name, 60) || '名称なし', region: clip(s.region, 100), lat: +s.lat, lon: +s.lon, isDefault: !!s.isDefault }));
+  if (!spots.length) throw new Error('読み込める地点がありませんでした');
+  const arr = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
+  DB = { spots, catchReports: arr(j.catchReports), catchLogs: arr(j.catchLogs) };
+  if (DB.spots.filter(s => s.isDefault).length > 1) DB.spots.forEach((s, i) => { s.isDefault = i === DB.spots.findIndex(x => x.isDefault); });
   if (!DB.spots.some(s => s.isDefault)) DB.spots[0].isDefault = true;
   saveDb();
 }
@@ -1206,10 +1213,12 @@ $('#btnRefresh').addEventListener('click', async () => { await loadConditions(tr
 $('#btnExport').addEventListener('click', () => { try { exportBackup(); } catch (e) { $('#spotErr').textContent = e.message; } });
 $('#fileImport').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
+  if (!confirm('今この端末にある地点・釣果の記録は、バックアップの内容に置き換わります。読み込みますか？')) { e.target.value = ''; return; }
   try { await importBackup(f); await loadSpots(); await renderSpotSheet(); await selectSpot((state.spots.find(s => s.isDefault) || state.spots[0]).id); $('#spotErr').textContent = 'バックアップを読み込みました'; }
   catch (er) { $('#spotErr').textContent = '読み込めませんでした：' + er.message; }
   e.target.value = '';
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#spotSheet').hidden) $('#spotSheet').hidden = true; });
 $('#btnSpots').addEventListener('click', async () => { $('#spotSheet').hidden = false; await renderSpotSheet(); });
 $('#spotSheet').addEventListener('click', async e => {
   const b = e.target.closest('button'); const sheet = $('#spotSheet');

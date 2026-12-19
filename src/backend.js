@@ -262,7 +262,14 @@ function exportBackup() {
 async function importBackup(file) {
   const j = JSON.parse(await file.text());
   if (!j || !Array.isArray(j.spots) || !j.spots.length) throw new Error('バックアップファイルの形式が違います');
-  DB = { spots: j.spots, catchReports: j.catchReports || [], catchLogs: j.catchLogs || [] };
+  // 壊れた項目は読み飛ばす（緯度経度が数値でない地点など）
+  const okNum = (v, lo, hi) => Number.isFinite(+v) && +v >= lo && +v <= hi;
+  const spots = j.spots.filter(s => s && typeof s === 'object' && okNum(s.lat, -90, 90) && okNum(s.lon, -180, 180))
+    .map(s => ({ ...s, id: clip(s.id, 40) || uid(), name: clip(s.name, 60) || '名称なし', region: clip(s.region, 100), lat: +s.lat, lon: +s.lon, isDefault: !!s.isDefault }));
+  if (!spots.length) throw new Error('読み込める地点がありませんでした');
+  const arr = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
+  DB = { spots, catchReports: arr(j.catchReports), catchLogs: arr(j.catchLogs) };
+  if (DB.spots.filter(s => s.isDefault).length > 1) DB.spots.forEach((s, i) => { s.isDefault = i === DB.spots.findIndex(x => x.isDefault); });
   if (!DB.spots.some(s => s.isDefault)) DB.spots[0].isDefault = true;
   saveDb();
 }
