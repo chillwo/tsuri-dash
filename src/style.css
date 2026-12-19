@@ -184,3 +184,9 @@ textarea{min-height:80px;resize:vertical}
 .foot p{font-size:12px;color:var(--sub);margin:12px 0 28px}
 .loading{opacity:.55;transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 地点追加：地図・現在地・座標 */
+.pickbox{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+#pickMap{height:300px;border-radius:10px;border:1px solid var(--line)}
+.lbl2{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+.primary:disabled{opacity:.45;cursor:not-allowed}

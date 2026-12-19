@@ -131,6 +131,26 @@
     <h3>地名で検索して追加</h3>
     <form id="geoForm" class="row"><input id="geoQ" placeholder="例：詫間、引田、牛窓" aria-label="地名"><button class="primary" type="submit">検索</button></form>
     <div id="geoResults"></div>
+    <p class="hint">漁港や小さな地名は検索に出ないことがあります。その場合は下の方法で追加してください。</p>
+    <h3>地図・現在地・座標で追加</h3>
+    <div class="pickbox">
+      <div class="row">
+        <button class="ghost2" type="button" id="btnHere">現在地を使う</button>
+        <button class="ghost2" type="button" id="btnMap">地図で選ぶ</button>
+      </div>
+      <div id="mapWrap" hidden>
+        <p class="hint">地図をタップして場所を選んでください。</p>
+        <div id="pickMap" aria-label="地点を選ぶ地図"></div>
+      </div>
+      <label class="lbl2">座標・Googleマップのリンクを貼り付け
+        <input id="coordIn" inputmode="text" placeholder="例：34.3167, 133.8606 または Googleマップの共有リンク" autocomplete="off">
+      </label>
+      <p class="hint" id="pickInfo">場所が未選択です</p>
+      <label class="lbl2">地点名
+        <input id="pickName" placeholder="例：林田漁港" maxlength="60" autocomplete="off">
+      </label>
+      <button class="primary" type="button" id="btnPickAdd" disabled>この場所を追加</button>
+    </div>
     <h3>プリセットから追加</h3>
     <div id="presets" class="chips"></div>
     <h3>バックアップ</h3>

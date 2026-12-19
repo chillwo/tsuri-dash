@@ -441,6 +441,70 @@ $('#spotSheet').addEventListener('click', async e => {
     }
   } catch (er) { $('#spotErr').textContent = er.message; }
 });
+// ---- 地図・現在地・座標で地点を追加 ----
+const pick = { lat: null, lon: null, map: null, marker: null };
+function setPick(lat, lon, how) {
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) { $('#pickInfo').textContent = '座標の形式が正しくありません'; return; }
+  pick.lat = Math.round(lat * 10000) / 10000; pick.lon = Math.round(lon * 10000) / 10000;
+  $('#pickInfo').textContent = `選択中：緯度 ${pick.lat} / 経度 ${pick.lon}（${how}）`;
+  $('#btnPickAdd').disabled = false;
+  if (pick.map) {
+    if (pick.marker) pick.marker.setLatLng([pick.lat, pick.lon]); else pick.marker = window.L.marker([pick.lat, pick.lon]).addTo(pick.map);
+    if (how !== '地図') pick.map.setView([pick.lat, pick.lon], Math.max(pick.map.getZoom(), 13));
+  }
+}
+// 「34.31, 133.86」やGoogleマップのURL（@緯度,経度 / q=緯度,経度 / !3d緯度!4d経度）から座標を取り出す
+function parseCoords(text) {
+  const s = String(text || '').trim();
+  const pats = [/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/, /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/, /[?&](?:q|query|ll|destination)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i, /^(-?\d+(?:\.\d+)?)\s*[,、 ]\s*(-?\d+(?:\.\d+)?)$/];
+  for (const re of pats) { const m = s.match(re); if (m) return { lat: +m[1], lon: +m[2] }; }
+  return null;
+}
+$('#coordIn').addEventListener('input', e => {
+  const v = e.target.value.trim(); if (!v) return;
+  const c = parseCoords(v);
+  if (c) setPick(c.lat, c.lon, '貼り付け');
+  else if (/goo\.gl|maps\.app/.test(v)) $('#pickInfo').textContent = '短縮リンクからは座標を読み取れません。リンクを開き、場所を長押しして表示される数字（例：34.3167, 133.8606）を貼ってください';
+  else $('#pickInfo').textContent = '座標を読み取れませんでした（例：34.3167, 133.8606）';
+});
+$('#btnHere').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('#pickInfo').textContent = 'この端末では現在地を取得できません'; return; }
+  $('#pickInfo').textContent = '現在地を取得中…';
+  navigator.geolocation.getCurrentPosition(
+    p => setPick(p.coords.latitude, p.coords.longitude, '現在地'),
+    err => { $('#pickInfo').textContent = err.code === 1 ? '位置情報の利用が許可されていません。端末の設定でブラウザの位置情報を許可してください' : '現在地を取得できませんでした。電波の良い場所で再度お試しください'; },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+});
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = () => resolve(); js.onerror = () => reject(new Error('地図を読み込めませんでした')); document.head.appendChild(js);
+  });
+}
+$('#btnMap').addEventListener('click', async () => {
+  const wrap = $('#mapWrap'); wrap.hidden = !wrap.hidden;
+  if (wrap.hidden) return;
+  try {
+    await loadLeaflet();
+    if (!pick.map) {
+      const s = spot();
+      pick.map = window.L.map('pickMap').setView(s ? [s.lat, s.lon] : [36.2, 138.2], s ? 11 : 5);
+      // 地理院タイル（国土地理院）。出典表示が必要
+      window.L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>' }).addTo(pick.map);
+      pick.map.on('click', e => setPick(e.latlng.lat, e.latlng.lng, '地図'));
+    }
+    setTimeout(() => { pick.map.invalidateSize(); if (pick.lat != null) setPick(pick.lat, pick.lon, '地図'); }, 50);
+  } catch (er) { $('#pickInfo').textContent = er.message; }
+});
+$('#btnPickAdd').addEventListener('click', async () => {
+  if (pick.lat == null) return;
+  const name = $('#pickName').value.trim() || `釣り場（${pick.lat}, ${pick.lon}）`;
+  await addSpot({ name, region: '', lat: pick.lat, lon: pick.lon });
+  $('#pickName').value = ''; $('#coordIn').value = ''; pick.lat = pick.lon = null; $('#btnPickAdd').disabled = true; $('#pickInfo').textContent = '場所が未選択です';
+  if (pick.marker) { pick.marker.remove(); pick.marker = null; }
+});
 $('#geoForm').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('#geoQ').value.trim(); if (!q) return;
