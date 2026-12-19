@@ -89,7 +89,7 @@
         <label>魚種<input name="fish" required placeholder="例：アジ"></label>
         <label>サイズ<input name="size" placeholder="例：18〜25cm"></label>
         <label>尾数<input name="count" placeholder="例：30匹"></label>
-        <label class="wide">場所<input name="place" placeholder="例：坂出港 林田岸壁"></label>
+        <label class="wide">場所<input name="place" placeholder="例：若洲海浜公園"></label>
         <label class="wide">出典URL（必須）<input type="url" name="url" required placeholder="https://tsurisoku.com/..."></label>
         <label class="wide">メモ<input name="note"></label>
         <div class="row wide"><button type="submit" class="primary">保存</button><button type="button" class="ghost2" data-cancel>キャンセル</button></div>
@@ -130,7 +130,7 @@
     <h3>登録済みの地点</h3>
     <div id="spotList"></div>
     <h3>地名で検索して追加</h3>
-    <form id="geoForm" class="row"><input id="geoQ" placeholder="例：詫間、引田、牛窓" aria-label="地名"><button class="primary" type="submit">検索</button></form>
+    <form id="geoForm" class="row"><input id="geoQ" placeholder="例：木更津、横浜、富津" aria-label="地名"><button class="primary" type="submit">検索</button></form>
     <div id="geoResults"></div>
     <p class="hint">漁港や小さな地名は検索に出ないことがあります。その場合は下の方法で追加してください。</p>
     <h3>地図・現在地・座標で追加</h3>
@@ -144,11 +144,11 @@
         <div id="pickMap" aria-label="地点を選ぶ地図"></div>
       </div>
       <label class="lbl2">座標・Googleマップのリンクを貼り付け
-        <input id="coordIn" inputmode="text" placeholder="例：34.3167, 133.8606 または Googleマップの共有リンク" autocomplete="off">
+        <input id="coordIn" inputmode="text" placeholder="例：35.6201, 139.8357 または Googleマップの共有リンク" autocomplete="off">
       </label>
       <p class="hint" id="pickInfo">場所が未選択です</p>
       <label class="lbl2">地点名
-        <input id="pickName" placeholder="例：林田漁港" maxlength="60" autocomplete="off">
+        <input id="pickName" placeholder="例：若洲海浜公園" maxlength="60" autocomplete="off">
       </label>
       <button class="primary" type="button" id="btnPickAdd" disabled>この場所を追加</button>
     </div>

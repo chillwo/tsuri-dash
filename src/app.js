@@ -467,7 +467,7 @@ function setPick(lat, lon, how) {
     if (how !== '地図') pick.map.setView([pick.lat, pick.lon], Math.max(pick.map.getZoom(), 13));
   }
 }
-// 「34.31, 133.86」やGoogleマップのURL（@緯度,経度 / q=緯度,経度 / !3d緯度!4d経度）から座標を取り出す
+// 「35.62, 139.83」やGoogleマップのURL（@緯度,経度 / q=緯度,経度 / !3d緯度!4d経度）から座標を取り出す
 function parseCoords(text) {
   const s = String(text || '').trim();
   const pats = [/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/, /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/, /[?&](?:q|query|ll|destination)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i, /^(-?\d+(?:\.\d+)?)\s*[,、 ]\s*(-?\d+(?:\.\d+)?)$/];
@@ -478,8 +478,8 @@ $('#coordIn').addEventListener('input', e => {
   const v = e.target.value.trim(); if (!v) return;
   const c = parseCoords(v);
   if (c) setPick(c.lat, c.lon, '貼り付け');
-  else if (/goo\.gl|maps\.app/.test(v)) $('#pickInfo').textContent = '短縮リンクからは座標を読み取れません。リンクを開き、場所を長押しして表示される数字（例：34.3167, 133.8606）を貼ってください';
-  else $('#pickInfo').textContent = '座標を読み取れませんでした（例：34.3167, 133.8606）';
+  else if (/goo\.gl|maps\.app/.test(v)) $('#pickInfo').textContent = '短縮リンクからは座標を読み取れません。リンクを開き、場所を長押しして表示される数字（例：35.6201, 139.8357）を貼ってください';
+  else $('#pickInfo').textContent = '座標を読み取れませんでした（例：35.6201, 139.8357）';
 });
 $('#btnHere').addEventListener('click', () => {
   if (!navigator.geolocation) { $('#pickInfo').textContent = 'この端末では現在地を取得できません'; return; }

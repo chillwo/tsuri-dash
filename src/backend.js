@@ -7,7 +7,7 @@ const LS = {
   del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
 const uid = () => Math.random().toString(16).slice(2, 10) + Date.now().toString(16).slice(-4);
-const DEFAULT_SPOT = () => ({ id: uid(), name: '坂出', region: '香川県坂出市', lat: 34.3167, lon: 133.8606, isDefault: true }); // 座標は概略値
+const DEFAULT_SPOT = () => ({ id: uid(), name: '東京湾', region: '東京都', lat: 35.55, lon: 139.85, isDefault: true }); // 座標は概略値
 let DB = LS.get(STORE_KEY, null);
 if (!DB || !Array.isArray(DB.spots) || !DB.spots.length) DB = { spots: [DEFAULT_SPOT()], catchReports: [], catchLogs: [] };
 const saveDb = () => LS.set(STORE_KEY, DB);
