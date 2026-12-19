@@ -377,18 +377,19 @@ async function renderSpotSheet() {
       <div class="acts row" style="margin-top:8px">${s.isDefault ? '' : `<button class="mini" type="button" data-default="${esc(s.id)}">既定にする</button>`}<button class="mini" type="button" data-show="${esc(s.id)}">表示</button><button class="mini danger" type="button" data-delspot="${esc(s.id)}">削除</button></div></div>`).join('');
   $('#presets').innerHTML = PRESETS.map((p, i) => `<button class="chip" type="button" data-preset="${i}">${esc(p.name)}</button>`).join('');
 }
+function setSpotMsg(msg, ok) { const el = $('#spotErr'); el.textContent = msg; el.classList.toggle('ok', !!ok); }
 async function addSpot(p) {
-  $('#spotErr').textContent = '';
+  setSpotMsg('');
   try {
     const s = await api('/api/spots', { method: 'POST', body: p });
     await loadSpots(); await renderSpotSheet(); renderHeader();
-    $('#spotErr').textContent = `「${s.name}」を追加しました`;
+    setSpotMsg(`「${s.name}」を追加しました`, true);
     showToast(`「${s.name}」を登録しました`);
     // 登録した地点のカードを一瞬光らせる
     const card = $('#spotList').querySelector(`[data-show="${CSS.escape(s.id)}"]`)?.closest('.sp');
     if (card) { card.classList.add('justadded'); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => card.classList.remove('justadded'), 2500); }
     return s;
-  } catch (e) { $('#spotErr').textContent = e.message; return null; }
+  } catch (e) { setSpotMsg(e.message); return null; }
 }
 let toastTimer = null;
 function showToast(msg) {
@@ -426,12 +427,12 @@ function fillForm(form, box, rec) {
 // ================= イベント =================
 $('#spotSel').addEventListener('change', e => selectSpot(e.target.value));
 $('#btnRefresh').addEventListener('click', async () => { await loadConditions(true); renderReports(); renderLogs(); });
-$('#btnExport').addEventListener('click', () => { try { exportBackup(); } catch (e) { $('#spotErr').textContent = e.message; } });
+$('#btnExport').addEventListener('click', () => { try { exportBackup(); } catch (e) { setSpotMsg(e.message); } });
 $('#fileImport').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   if (!confirm('今この端末にある地点・釣果の記録は、バックアップの内容に置き換わります。読み込みますか？')) { e.target.value = ''; return; }
-  try { await importBackup(f); await loadSpots(); await renderSpotSheet(); await selectSpot((state.spots.find(s => s.isDefault) || state.spots[0]).id); $('#spotErr').textContent = 'バックアップを読み込みました'; }
-  catch (er) { $('#spotErr').textContent = '読み込めませんでした：' + er.message; }
+  try { await importBackup(f); await loadSpots(); await renderSpotSheet(); await selectSpot((state.spots.find(s => s.isDefault) || state.spots[0]).id); setSpotMsg('バックアップを読み込みました', true); }
+  catch (er) { setSpotMsg('読み込めませんでした：' + er.message); }
   e.target.value = '';
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#spotSheet').hidden) $('#spotSheet').hidden = true; });
@@ -452,7 +453,7 @@ $('#spotSheet').addEventListener('click', async e => {
       await loadSpots(); await renderSpotSheet();
       if (!state.spots.some(x => x.id === state.spotId)) await selectSpot((state.spots.find(x => x.isDefault) || state.spots[0]).id); else renderHeader();
     }
-  } catch (er) { $('#spotErr').textContent = er.message; }
+  } catch (er) { setSpotMsg(er.message); }
 });
 // ---- 地図・現在地・座標で地点を追加 ----
 const pick = { lat: null, lon: null, map: null, marker: null };

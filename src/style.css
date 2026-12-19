@@ -198,3 +198,5 @@ textarea{min-height:80px;resize:vertical}
 .sp.justadded{animation:justadded 2.5s ease-out}
 @keyframes justadded{0%,40%{border-color:#15803d;box-shadow:0 0 0 3px rgba(21,128,61,.35)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
 #btnPickAdd.done:disabled{opacity:1;cursor:default}
+
+.formerr.ok{color:#15803d}

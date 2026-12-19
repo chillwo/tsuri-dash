@@ -213,6 +213,8 @@ textarea{min-height:80px;resize:vertical}
 @keyframes justadded{0%,40%{border-color:#15803d;box-shadow:0 0 0 3px rgba(21,128,61,.35)}100%{box-shadow:0 0 0 0 rgba(21,128,61,0)}}
 #btnPickAdd.done:disabled{opacity:1;cursor:default}
 
+.formerr.ok{color:#15803d}
+
 :root{--ld0:#eef3f2;--ld1:#ffffff;--ld2:#0f2a31;--ld3:#53707a;--ld4:#d8e3e3;--ld5:rgba(29,154,168,.30);--ld6:#fff3d6;--ld7:var(--sea);--ld8:rgba(13,42,60,.08);--ld9:#f5f8f8;--ld10:#fff;--ld11:var(--sea)}
 @media(prefers-color-scheme:dark){:root{--ld0:#0a171b;--ld1:#12252b;--ld2:#e4eef0;--ld3:#93abb2;--ld4:#22383f;--ld5:rgba(29,154,168,.32);--ld6:#3a3216;--ld7:#7fd3dc;--ld8:rgba(0,0,0,.26);--ld9:#0f1f24;--ld10:#0c1c21;--ld11:var(--teal)}}
 .filebtn{display:inline-flex;align-items:center;cursor:pointer}
@@ -1161,18 +1163,19 @@ async function renderSpotSheet() {
       <div class="acts row" style="margin-top:8px">${s.isDefault ? '' : `<button class="mini" type="button" data-default="${esc(s.id)}">既定にする</button>`}<button class="mini" type="button" data-show="${esc(s.id)}">表示</button><button class="mini danger" type="button" data-delspot="${esc(s.id)}">削除</button></div></div>`).join('');
   $('#presets').innerHTML = PRESETS.map((p, i) => `<button class="chip" type="button" data-preset="${i}">${esc(p.name)}</button>`).join('');
 }
+function setSpotMsg(msg, ok) { const el = $('#spotErr'); el.textContent = msg; el.classList.toggle('ok', !!ok); }
 async function addSpot(p) {
-  $('#spotErr').textContent = '';
+  setSpotMsg('');
   try {
     const s = await api('/api/spots', { method: 'POST', body: p });
     await loadSpots(); await renderSpotSheet(); renderHeader();
-    $('#spotErr').textContent = `「${s.name}」を追加しました`;
+    setSpotMsg(`「${s.name}」を追加しました`, true);
     showToast(`「${s.name}」を登録しました`);
     // 登録した地点のカードを一瞬光らせる
     const card = $('#spotList').querySelector(`[data-show="${CSS.escape(s.id)}"]`)?.closest('.sp');
     if (card) { card.classList.add('justadded'); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => card.classList.remove('justadded'), 2500); }
     return s;
-  } catch (e) { $('#spotErr').textContent = e.message; return null; }
+  } catch (e) { setSpotMsg(e.message); return null; }
 }
 let toastTimer = null;
 function showToast(msg) {
@@ -1210,12 +1213,12 @@ function fillForm(form, box, rec) {
 // ================= イベント =================
 $('#spotSel').addEventListener('change', e => selectSpot(e.target.value));
 $('#btnRefresh').addEventListener('click', async () => { await loadConditions(true); renderReports(); renderLogs(); });
-$('#btnExport').addEventListener('click', () => { try { exportBackup(); } catch (e) { $('#spotErr').textContent = e.message; } });
+$('#btnExport').addEventListener('click', () => { try { exportBackup(); } catch (e) { setSpotMsg(e.message); } });
 $('#fileImport').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   if (!confirm('今この端末にある地点・釣果の記録は、バックアップの内容に置き換わります。読み込みますか？')) { e.target.value = ''; return; }
-  try { await importBackup(f); await loadSpots(); await renderSpotSheet(); await selectSpot((state.spots.find(s => s.isDefault) || state.spots[0]).id); $('#spotErr').textContent = 'バックアップを読み込みました'; }
-  catch (er) { $('#spotErr').textContent = '読み込めませんでした：' + er.message; }
+  try { await importBackup(f); await loadSpots(); await renderSpotSheet(); await selectSpot((state.spots.find(s => s.isDefault) || state.spots[0]).id); setSpotMsg('バックアップを読み込みました', true); }
+  catch (er) { setSpotMsg('読み込めませんでした：' + er.message); }
   e.target.value = '';
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#spotSheet').hidden) $('#spotSheet').hidden = true; });
@@ -1236,7 +1239,7 @@ $('#spotSheet').addEventListener('click', async e => {
       await loadSpots(); await renderSpotSheet();
       if (!state.spots.some(x => x.id === state.spotId)) await selectSpot((state.spots.find(x => x.isDefault) || state.spots[0]).id); else renderHeader();
     }
-  } catch (er) { $('#spotErr').textContent = er.message; }
+  } catch (er) { setSpotMsg(er.message); }
 });
 // ---- 地図・現在地・座標で地点を追加 ----
 const pick = { lat: null, lon: null, map: null, marker: null };
