@@ -541,20 +541,7 @@ $('#geoForm').addEventListener('submit', async e => {
   $('#geoResults').textContent = '検索中…';
   let rs = [], viaGoogle = false, note = '';
   if (GMAPS_KEY) {
-    // 無料枠を守るため：同じ言葉は端末内の前回結果を使い、Googleを呼ぶのは1台1日10回まで
-    const cache = LS.get('fd.gcache', {}), key = q.toLowerCase();
-    const today = jstNow().slice(0, 10), cnt = LS.get('fd.gcount', { d: today, n: 0 });
-    if (cnt.d !== today) { cnt.d = today; cnt.n = 0; }
-    if (cache[key]) { rs = cache[key]; viaGoogle = rs.length > 0; }
-    else if (cnt.n >= 10) { note = 'Googleでの検索は1日10回までです。通常の検索で表示しています'; }
-    else {
-      try {
-        cnt.n++; LS.set('fd.gcount', cnt);
-        rs = await googleGeocode(q); viaGoogle = rs.length > 0;
-        const keys = Object.keys(cache); if (keys.length > 50) delete cache[keys[0]];
-        cache[key] = rs; LS.set('fd.gcache', cache);
-      } catch (er) { note = 'Googleの検索が使えないため、通常の検索で表示しています'; }
-    }
+    try { rs = await googleGeocode(q); viaGoogle = rs.length > 0; } catch (er) { note = er.message || 'Googleの検索に失敗しました'; }
   }
   if (!rs.length) {
     try { rs = await api(`/api/geocode?q=${encodeURIComponent(q)}`); } catch (er) { $('#geoResults').textContent = er.message; return; }
