@@ -40,7 +40,6 @@
     </div>
     <h1 id="spotName">釣り情報ダッシュボード</h1>
     <p class="meta"><span id="fetchedAt">読み込み中…</span></p>
-    <p class="meta src" id="sources"></p>
     <p class="warn" id="errors" hidden></p>
   </div>
 </header>
@@ -119,6 +118,7 @@
   </section>
 
   <footer class="band foot">
+    <p class="src">データ取得先：<span id="sources"></span></p>
     <p>天気・風・水温・波・潮流・潮位はすべて数値予報モデルの値で、観測値ではありません。潮位は Open-Meteo の潮位モデル（約8km格子・平均海面基準）で、沿岸では潮汐表と時刻や高さがずれることがあります。月齢・潮名・月の出入りは日付からの近似計算です。航海には使用しないでください。データは「更新」を押したときに取得します（30分以内の再表示は前回の結果を使用）。</p>
     <p>© 2026 Chillout Fishing　改変・再配布禁止</p>
   </footer>

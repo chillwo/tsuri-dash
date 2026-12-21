@@ -39,7 +39,6 @@ button{cursor:pointer}
 .ghost{min-height:44px;padding:0 12px;white-space:nowrap;flex:none;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff}
 .top h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:12px 0 4px;font-weight:700}
 .meta{margin:2px 0;font-size:14px;opacity:.9}
-.meta.src{font-size:13px;opacity:.8}
 .meta a{color:#bfeef3}
 .warn{margin:8px 0 0;font-size:13px;background:rgba(255,90,54,.2);border-left:3px solid var(--accent);padding:6px 10px;border-radius:4px}
 
