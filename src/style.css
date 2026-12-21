@@ -204,5 +204,7 @@ textarea{min-height:80px;resize:vertical}
 .dayrow .t .tk{display:inline-flex;align-items:center;gap:3px}
 .dayrow .t .moonicon{width:15px;height:15px;flex:none}
 .dayrow .t .moonicon circle{stroke:light-dark(#8aa0a6,#6f878e);stroke-width:2}
-.tbars{width:16px;height:12px;flex:none}
-.tbars .on{fill:var(--teal)} .tbars .off{fill:light-dark(#cfdcdc,#3a4f55)}
+.dayrow .t b.tname{font-weight:700;padding:0 6px;border-radius:6px;line-height:1.5}
+.dayrow .t b.lv4{background:var(--teal);color:#fff}
+.dayrow .t b.lv3{background:light-dark(#bfe3e6,#1f5961);color:var(--ink)}
+.dayrow .t b.lv2,.dayrow .t b.lv1{background:light-dark(#e6eeee,#2a3c41);color:var(--ink)}
