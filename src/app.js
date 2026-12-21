@@ -39,6 +39,13 @@ function moonSvg(phase) { // phase 0=新月 0.5=満月
 }
 
 
+// 潮回りの大きさを4本の棒で表す（大潮4・中潮3・若潮2・小潮1・長潮1）
+const TIDE_LEVEL = { '大潮': 4, '中潮': 3, '若潮': 2, '小潮': 1, '長潮': 1 };
+function tideBars(name) {
+  const lv = TIDE_LEVEL[name]; if (!lv) return '';
+  return `<svg class="tbars" viewBox="0 0 16 12" aria-hidden="true">${[0, 1, 2, 3].map(i => `<rect x="${i * 4}" y="${9 - i * 3}" width="3" height="${3 + i * 3}" rx="0.8" class="${i < lv ? 'on' : 'off'}"/>`).join('')}</svg>`;
+}
+
 // ================= 状態 =================
 const state = { spots: [], spotId: null, data: null, expanded: new Set(), showPast: false, loadedAt: 0 };
 const spot = () => state.spots.find(s => s.id === state.spotId);
@@ -287,7 +294,7 @@ function renderWeek() {
         <span class="d">${i === 0 ? '今日' : i === 1 ? '明日' : esc(L.md)}<small>${i < 2 ? esc(L.md) : ''}（${L.wd}）</small></span>
         ${wxIcon(day.code)}
         <span class="m"><span><span class="tmax">${fmt(day.tmax, 0)}°</span> / <span class="tmin">${fmt(day.tmin, 0)}°</span></span><span>降水${day.popMax == null ? '—' : day.popMax + '%'}</span><span>${arrow(day.windDir)}${esc(dir16(day.windDir))} ${fmt(day.windMax)}m/s</span></span>
-        <span class="t"><b>${esc(t.tideName || '')}</b><span>月齢${fmt(t.moonAge)}</span>${[...(t.highs || []).map(e => ({ ...e, k: '満' })), ...(t.lows || []).map(e => ({ ...e, k: '干' }))].sort((a, b) => a.m - b.m).map(e => `<span>${e.k} ${esc(e.time)} ${e.cm}</span>`).join('')}</span>
+        <span class="t"><span class="tk">${tideBars(t.tideName)}<b>${esc(t.tideName || '')}</b></span><span class="tk">${t.moonAge == null ? '' : moonSvg(t.moonAge / 29.53)}月齢${fmt(t.moonAge)}</span>${[...(t.highs || []).map(e => ({ ...e, k: '満' })), ...(t.lows || []).map(e => ({ ...e, k: '干' }))].sort((a, b) => a.m - b.m).map(e => `<span>${e.k} ${esc(e.time)} ${e.cm}</span>`).join('')}</span>
         <span class="g"><svg aria-label="潮位ミニグラフ ${esc(ex.join(' '))}" role="img"></svg></span>
       </button>
       ${open ? `<div class="detail">

@@ -215,8 +215,14 @@ textarea{min-height:80px;resize:vertical}
 
 .formerr.ok{color:#15803d}
 
-:root{--ld0:#eef3f2;--ld1:#ffffff;--ld2:#0f2a31;--ld3:#53707a;--ld4:#d8e3e3;--ld5:rgba(29,154,168,.30);--ld6:#fff3d6;--ld7:var(--sea);--ld8:rgba(13,42,60,.08);--ld9:#f5f8f8;--ld10:#fff;--ld11:var(--sea)}
-@media(prefers-color-scheme:dark){:root{--ld0:#0a171b;--ld1:#12252b;--ld2:#e4eef0;--ld3:#93abb2;--ld4:#22383f;--ld5:rgba(29,154,168,.32);--ld6:#3a3216;--ld7:#7fd3dc;--ld8:rgba(0,0,0,.26);--ld9:#0f1f24;--ld10:#0c1c21;--ld11:var(--teal)}}
+.dayrow .t .tk{display:inline-flex;align-items:center;gap:3px}
+.dayrow .t .moonicon{width:15px;height:15px;flex:none}
+.dayrow .t .moonicon circle{stroke:var(--ld12);stroke-width:2}
+.tbars{width:16px;height:12px;flex:none}
+.tbars .on{fill:var(--teal)} .tbars .off{fill:var(--ld13)}
+
+:root{--ld0:#eef3f2;--ld1:#ffffff;--ld2:#0f2a31;--ld3:#53707a;--ld4:#d8e3e3;--ld5:rgba(29,154,168,.30);--ld6:#fff3d6;--ld7:var(--sea);--ld8:rgba(13,42,60,.08);--ld9:#f5f8f8;--ld10:#fff;--ld11:var(--sea);--ld12:#8aa0a6;--ld13:#cfdcdc}
+@media(prefers-color-scheme:dark){:root{--ld0:#0a171b;--ld1:#12252b;--ld2:#e4eef0;--ld3:#93abb2;--ld4:#22383f;--ld5:rgba(29,154,168,.32);--ld6:#3a3216;--ld7:#7fd3dc;--ld8:rgba(0,0,0,.26);--ld9:#0f1f24;--ld10:#0c1c21;--ld11:var(--teal);--ld12:#6f878e;--ld13:#3a4f55}}
 .filebtn{display:inline-flex;align-items:center;cursor:pointer}
 </style>
 </head>
@@ -825,6 +831,13 @@ function moonSvg(phase) { // phase 0=新月 0.5=満月
 }
 
 
+// 潮回りの大きさを4本の棒で表す（大潮4・中潮3・若潮2・小潮1・長潮1）
+const TIDE_LEVEL = { '大潮': 4, '中潮': 3, '若潮': 2, '小潮': 1, '長潮': 1 };
+function tideBars(name) {
+  const lv = TIDE_LEVEL[name]; if (!lv) return '';
+  return `<svg class="tbars" viewBox="0 0 16 12" aria-hidden="true">${[0, 1, 2, 3].map(i => `<rect x="${i * 4}" y="${9 - i * 3}" width="3" height="${3 + i * 3}" rx="0.8" class="${i < lv ? 'on' : 'off'}"/>`).join('')}</svg>`;
+}
+
 // ================= 状態 =================
 const state = { spots: [], spotId: null, data: null, expanded: new Set(), showPast: false, loadedAt: 0 };
 const spot = () => state.spots.find(s => s.id === state.spotId);
@@ -1073,7 +1086,7 @@ function renderWeek() {
         <span class="d">${i === 0 ? '今日' : i === 1 ? '明日' : esc(L.md)}<small>${i < 2 ? esc(L.md) : ''}（${L.wd}）</small></span>
         ${wxIcon(day.code)}
         <span class="m"><span><span class="tmax">${fmt(day.tmax, 0)}°</span> / <span class="tmin">${fmt(day.tmin, 0)}°</span></span><span>降水${day.popMax == null ? '—' : day.popMax + '%'}</span><span>${arrow(day.windDir)}${esc(dir16(day.windDir))} ${fmt(day.windMax)}m/s</span></span>
-        <span class="t"><b>${esc(t.tideName || '')}</b><span>月齢${fmt(t.moonAge)}</span>${[...(t.highs || []).map(e => ({ ...e, k: '満' })), ...(t.lows || []).map(e => ({ ...e, k: '干' }))].sort((a, b) => a.m - b.m).map(e => `<span>${e.k} ${esc(e.time)} ${e.cm}</span>`).join('')}</span>
+        <span class="t"><span class="tk">${tideBars(t.tideName)}<b>${esc(t.tideName || '')}</b></span><span class="tk">${t.moonAge == null ? '' : moonSvg(t.moonAge / 29.53)}月齢${fmt(t.moonAge)}</span>${[...(t.highs || []).map(e => ({ ...e, k: '満' })), ...(t.lows || []).map(e => ({ ...e, k: '干' }))].sort((a, b) => a.m - b.m).map(e => `<span>${e.k} ${esc(e.time)} ${e.cm}</span>`).join('')}</span>
         <span class="g"><svg aria-label="潮位ミニグラフ ${esc(ex.join(' '))}" role="img"></svg></span>
       </button>
       ${open ? `<div class="detail">
